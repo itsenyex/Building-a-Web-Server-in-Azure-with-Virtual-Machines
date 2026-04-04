@@ -1,0 +1,222 @@
+Building a Web Server in Azure with a Virtual Machine
+This guide walks you through creating and configuring a web server on an Azure Virtual Machine.
+Prerequisites
+
+An Azure account with an active subscription
+Basic knowledge of command line operations
+SSH client (for Linux VMs) or RDP client (for Windows VMs)
+
+Step 1: Create a Virtual Machine
+Using Azure Portal
+
+Sign in to Azure Portal at https://portal.azure.com
+Create a new VM:
+
+Click "Create a resource"
+Select "Virtual Machine"
+Click "Create"
+
+
+Configure Basic Settings:
+
+Subscription: Select your subscription
+Resource Group: Create new or select existing
+VM Name: Choose a name (e.g., "webserver-vm")
+Region: Select closest region to your users
+Image: Ubuntu Server 22.04 LTS (or Windows Server 2022)
+Size: Standard_B2s (2 vCPUs, 4 GB RAM) - good for testing
+Authentication: SSH public key (Linux) or Password (Windows)
+Username: Create an admin username
+
+
+Configure Networking:
+
+Allow HTTP (port 80) and HTTPS (port 443)
+Allow SSH (port 22) for Linux or RDP (port 3389) for Windows
+Create new Virtual Network or use existing
+
+
+Review and Create:
+
+Review your configuration
+Click "Create"
+Wait for deployment to complete (2-5 minutes)
+
+
+
+Step 2: Configure Network Security Group (NSG)
+
+Navigate to your VM in the Azure Portal
+Go to "Networking" in the left menu
+Add inbound port rules:
+
+HTTP: Port 80, TCP, Any source
+HTTPS: Port 443, TCP, Any source
+
+
+
+Step 3: Install Web Server Software
+For Linux (Ubuntu) - Nginx
+
+Connect to your VM via SSH:
+
+bash   ssh username@your-vm-public-ip
+
+Update package list:
+
+bash   sudo apt update
+
+Install Nginx:
+
+bash   sudo apt install nginx -y
+
+Start and enable Nginx:
+
+bash   sudo systemctl start nginx
+   sudo systemctl enable nginx
+
+Verify installation:
+
+bash   sudo systemctl status nginx
+For Linux (Ubuntu) - Apache
+Alternatively, you can use Apache:
+bashsudo apt update
+sudo apt install apache2 -y
+sudo systemctl start apache2
+sudo systemctl enable apache2
+For Windows Server - IIS
+
+Connect via RDP to your Windows VM
+Open Server Manager
+Add Roles and Features:
+
+Click "Add roles and features"
+Select "Web Server (IIS)"
+Complete the installation wizard
+
+
+
+Step 4: Configure Your Web Server
+For Nginx (Linux)
+
+Create a basic web page:
+
+bash   sudo nano /var/www/html/index.html
+
+Add content:
+
+html   <!DOCTYPE html>
+   <html>
+   <head>
+       <title>My Azure Web Server</title>
+   </head>
+   <body>
+       <h1>Welcome to My Azure Web Server!</h1>
+       <p>This server is running on Azure VM with Nginx</p>
+   </body>
+   </html>
+
+Save and exit (Ctrl+X, Y, Enter)
+
+For Apache (Linux)
+The default document root is also /var/www/html/ - same steps as Nginx
+For IIS (Windows)
+
+Navigate to C:\inetpub\wwwroot\
+Create or edit index.html
+Add your HTML content
+
+Step 5: Configure Firewall (Linux)
+For Ubuntu with UFW:
+bashsudo ufw allow 'Nginx Full'
+# OR for Apache:
+sudo ufw allow 'Apache Full'
+
+# Allow SSH
+sudo ufw allow OpenSSH
+
+# Enable firewall
+sudo ufw enable
+
+Step 6: Test Your Web Server
+
+Find your VM's public IP address in the Azure Portal
+Open a web browser
+Navigate to: http://your-vm-public-ip
+You should see your web page
+
+Step 7: Configure DNS (Optional)
+
+Reserve a static IP:
+Go to VM → Networking → Network Interface
+Click on Public IP address
+Configuration → Static → Save
+
+
+Set up a custom domain:
+Purchase a domain from a registrar
+Create an A record pointing to your static IP
+
+
+
+Step 8: Enable HTTPS with SSL/TLS (Optional)
+Using Let's Encrypt with Nginx:
+bash# Install Certbot
+sudo apt install certbot python3-certbot-nginx -y
+
+# Obtain certificate
+sudo certbot --nginx -d yourdomain.com
+
+# Auto-renewal is configured automatically
+Monitoring and Maintenance
+Check server status:
+bash# Nginx
+sudo systemctl status nginx
+
+# Apache
+sudo systemctl status apache2
+View logs:
+bash# Nginx access logs
+sudo tail -f /var/log/nginx/access.log
+
+# Nginx error logs
+sudo tail -f /var/log/nginx/error.log
+
+# Apache logs
+sudo tail -f /var/log/apache2/access.log
+Update system regularly:
+bashsudo apt update && sudo apt upgrade -y
+Cost Optimization Tips
+
+Use B-series VMs for variable workloads
+Stop/deallocate VMs when not in use
+Use Azure Reserved Instances for long-term savings
+Monitor usage with Azure Cost Management
+
+Security Best Practices
+
+Keep system and software updated
+Use strong passwords or SSH keys
+Limit NSG rules to specific IP ranges when possible
+Enable Azure Security Center
+Implement regular backups
+Use Azure Key Vault for secrets
+Enable Azure Monitor and set up alerts
+
+Troubleshooting
+Can't connect to web server:
+Check NSG rules allow ports 80/443
+Verify web server is running
+Check VM's firewall settings
+Confirm public IP is correct
+
+Web server won't start:
+Check logs for errors
+Verify port isn't already in use
+Check configuration file syntax
+
+Performance issues:
+Monitor CPU and memory usage
+Consider upgrading VM size
+Implement caching
+Use Azure CDN for static content
